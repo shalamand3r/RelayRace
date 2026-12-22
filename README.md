@@ -44,7 +44,6 @@ With Theos configured and an iPhoneOS SDK installed, run `gmake all` from the re
 - verygenericname for NathanLR and `nathanlr_hooks`.
 
 <p align="center">
-  <a href="https://github.com/shalamand3r/RelayRace/releases">
-    <img src="https://img.shields.io/github/downloads/shalamand3r/RelayRace/total?style=plastic&logo=github&label=Downloads&color=564eba">
-  </a>
+  <a href="https://github.com/shalamand3r/RelayRace/releases"><img src="https://img.shields.io/github/downloads/shalamand3r/RelayRace/total?style=plastic&logo=github&label=Downloads&color=564eba"></a>
+  <a href="https://ko-fi.com/shalamand3r"><img src="https://img.shields.io/badge/Support%20me-ff5e5b?style=plastic&logo=kofi&labelColor=555" alt="Support me on Ko-fi"></a>
 </p>
