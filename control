@@ -1,6 +1,6 @@
 Package: com.shalamand3r.relayrace
 Name: RelayRace
-Version: 1.1
+Version: 1.2
 Architecture: iphoneos-arm64
 Pre-Depends: ellekit
 Depends: firmware (>= 17.0)

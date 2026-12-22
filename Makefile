@@ -26,5 +26,4 @@ after-stage::
 	if [ -x tools/macprep/relayrace-ct-bypass-mac ]; then tools/macprep/relayrace-ct-bypass-mac -i $(THEOS_STAGING_DIR)/usr/share/relayrace/RelayRace.nathanlr.dylib -r; fi
 
 	cp -p $(THEOS_STAGING_DIR)/Library/MobileSubstrate/DynamicLibraries/RelayRace.plist $(THEOS_STAGING_DIR)/usr/share/relayrace/RelayRace.plist
-	printf '%s\n' 'DIRECTLOAD expected networkserviceproxy CDHash=9ce3acac789c3825537ec150e6254a32400c4ec2' > $(THEOS_STAGING_DIR)/usr/share/relayrace/build-id.txt
 	if [ -f tools/macprep/networkserviceproxy.ct ]; then cp -p tools/macprep/networkserviceproxy.ct $(THEOS_STAGING_DIR)/usr/share/relayrace/networkserviceproxy; fi

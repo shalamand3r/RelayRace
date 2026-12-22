@@ -4,22 +4,8 @@
 #import <os/log.h>
 #import <string.h>
 #import <stdlib.h>
-#import <stdarg.h>
 
 static os_log_t rr_log_handle;
-
-static void rr_log_message(os_log_type_t type, const char *format, ...) {
-    char message[1024];
-    va_list args;
-    va_start(args, format);
-    vsnprintf(message, sizeof(message), format, args);
-    va_end(args);
-
-    if (!rr_log_handle) {
-        rr_log_handle = os_log_create("com.shalamand3r.relayrace", "runtime");
-    }
-    os_log_with_type(rr_log_handle, type, "%{public}s", message);
-}
 
 static BOOL rr_is_networkserviceproxy(void) {
     const char *processName = getprogname();
@@ -84,7 +70,7 @@ static BOOL rr_patch_method_list(Class cls, BOOL meta, SEL sel, IMP replacement,
 
 static unsigned int rr_scan_and_patch_direct_bypass(BOOL initialScan) {
     if (!rr_is_networkserviceproxy()) {
-        rr_log_message(OS_LOG_TYPE_ERROR, "Skipped bypass: unexpected process %s", getprogname() ?: "unknown");
+        os_log_error(rr_log_handle, "Skipped bypass: unexpected process %{public}s", getprogname() ?: "unknown");
         return 0;
     }
 
@@ -116,9 +102,9 @@ static unsigned int rr_scan_and_patch_direct_bypass(BOOL initialScan) {
     }
 
     if (initialScan || methodsPatched > 0) {
-        rr_log_message(methodsPatched > 0 ? OS_LOG_TYPE_DEFAULT : OS_LOG_TYPE_ERROR,
-                       "Bypass scan complete: %u classes, %u methods patched",
-                       classesFound, methodsPatched);
+        os_log_with_type(rr_log_handle, methodsPatched > 0 ? OS_LOG_TYPE_DEFAULT : OS_LOG_TYPE_ERROR,
+                         "Bypass scan complete: %u classes, %u methods patched",
+                         classesFound, methodsPatched);
     }
     return methodsPatched;
 }
@@ -136,15 +122,16 @@ static unsigned int rr_scan_and_patch_direct_bypass(BOOL initialScan) {
 %end
 
 %ctor {
+    rr_log_handle = os_log_create("com.shalamand3r.relayrace", "runtime");
     if (rr_is_networkserviceproxy()) {
-        rr_log_message(OS_LOG_TYPE_DEFAULT, "Loaded into networkserviceproxy");
+        os_log(rr_log_handle, "Loaded into networkserviceproxy");
         rr_scan_and_patch_direct_bypass(YES);
         dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(1 * NSEC_PER_SEC)),
                        dispatch_get_global_queue(QOS_CLASS_DEFAULT, 0), ^{
             rr_scan_and_patch_direct_bypass(NO);
         });
     } else {
-        rr_log_message(OS_LOG_TYPE_ERROR, "Loaded into unexpected process %s; no hooks applied",
-                       getprogname() ?: "unknown");
+        os_log_error(rr_log_handle, "Loaded into unexpected process %{public}s; skipping method scan",
+                     getprogname() ?: "unknown");
     }
 }

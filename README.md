@@ -1,9 +1,6 @@
 # RelayRace 🌐
-### A jailbreak tweak that fixes iCloud Private Relay (Safari, Mail) on iOS.
 
-RelayRace fixes iCloud Private Relay (Safari, Mail) on iOS by patching `networkserviceproxy` so configuration validation can complete normally.
-
----
+RelayRace is a rootless jailbreak tweak for devices where iCloud Private Relay fails during configuration. It changes how Apple's `networkserviceproxy` accepts Private Relay configurations, including skipping signature and certificate checks.
 
 <p align="center">
   <picture>
@@ -12,39 +9,22 @@ RelayRace fixes iCloud Private Relay (Safari, Mail) on iOS by patching `networks
   </picture>
 </p>
 
----
+## Compatibility
 
-## Compatibility & Installation
+RelayRace builds for `arm64e` and requires ElleKit. The package requires **iOS/iPadOS 17.0 or later**. **17.0** is the only firmware version reported as tested for RelayRace. Check device and firmware support with your jailbreak project. [Dopamine](https://github.com/opa334/Dopamine) · [NathanLR](https://github.com/verygenericname/nathanlr)
 
-RelayRace targets iOS/iPadOS **17.0 and later** and supports both **Dopamine/rootless full jailbreaks** (native daemon injection) and **NathanLR** (SysBins patched daemon workaround).
+| Jailbreak | Daemon | After install and removal |
+| --- | --- | --- |
+| Dopamine | The device's stock `networkserviceproxy` with ElleKit | RelayRace requests a daemon restart. If the tweak does not activate after installation, perform a userspace reboot. |
+| NathanLR | A bundled `networkserviceproxy` from iOS 17.0 | Perform a userspace reboot. |
 
-* **Dopamine/rootless full jailbreaks (Recommended)**: Uses native daemon injection via ElleKit into the stock running `networkserviceproxy`. No userspace reboot is required — installation automatically restarts `networkserviceproxy`.
-* **NathanLR**: Automatically stages a bundled, prepared iOS 17.0 `networkserviceproxy` binary into `SysBins`. A userspace reboot is required after installation. *(Note: Upgrading to Dopamine is recommended for native injection and improved stability.)*
+## Install or remove
 
-Download the latest version from **[Releases](https://github.com/shalamand3r/RelayRace/releases)** or **[Add my Sileo Repo](https://shalamand3r.github.io)**.
-
-## Using Your Own `networkserviceproxy` (Semi-Jailbreaks ONLY)
-
-RelayRace includes a prepared `networkserviceproxy` binary that was dumped from an iOS 17.0 device. This binary is used only by the NathanLR fallback; Dopamine uses the stock daemon through ElleKit. If you would rather use your own copy for NathanLR, dump `networkserviceproxy` from the matching iOS/iPadOS firmware, patch it locally, and replace the bundled file before building:
-
-```sh
-# Replace the bundled binary with your own dumped copy.
-cp /path/to/your/networkserviceproxy tools/macprep/networkserviceproxy.ct
-
-# Patch your daemon copy in place. Do not run this helper on RelayRace.dylib.
-tools/macprep/relayrace-ct-bypass-mac -i tools/macprep/networkserviceproxy.ct -r
-
-# Build the package with your patched binary.
-make package # cool people use gmake package
-```
-
-The resulting `.deb` will include your own patched binary instead of the one shipped in this repo. Make sure the binary comes from an iOS 17.0 device as otherwise RelayRace may not function.
-
-If you want to build the prep helper from source, see [tools/source/README.md](tools/source/README.md).
+Download the `.deb` from GitHub or add the Sileo source and install **RelayRace** from your package manager. To uninstall, remove **RelayRace** from the same manager and follow the restart instructions above. [Releases](https://github.com/shalamand3r/RelayRace/releases) · [Sileo source](https://shalamand3r.github.io)
 
 ## Diagnostics
 
-RelayRace emits a small number of runtime status messages to Apple's rotating unified log. It does not create persistent diagnostic files. The messages record whether the dylib loaded into `networkserviceproxy` and whether the bypass methods were patched.
+RelayRace reports startup and method-scan status through Apple's unified log. Start streaming, then reproduce the issue in Safari or Mail.
 
 From a terminal, you can watch the unified log with:
 
@@ -52,13 +32,16 @@ From a terminal, you can watch the unified log with:
 log stream --level info --predicate 'subsystem == "com.shalamand3r.relayrace" OR process == "networkserviceproxy"'
 ```
 
-You can also connect the device to a Mac, select it in Console, start streaming, and search for `com.shalamand3r.relayrace`.
+You can also connect the device to a Mac, select it in Console, and search for `com.shalamand3r.relayrace`. If you report an issue, include your device model, iOS/iPadOS version, jailbreak and RelayRace versions, and relevant log lines.
 
----
+## Build the tweak
+
+With Theos configured and an iPhoneOS SDK installed, run `gmake all` from the repository root to compile the `arm64e` tweak. The `Makefile` defines package staging, and `layout/DEBIAN/` contains the maintainer scripts.
+
 ## Credits
-- Lars Fröder (opa334) for ChOma / CoreTrust bypass tooling.
-- verygenericname for NathanLR and nathanlr_hooks.
----
+
+- Lars Fröder (opa334) for ChOma and its CoreTrust tooling. [ChOma license](tools/source/choma/LICENSE)
+- verygenericname for NathanLR and `nathanlr_hooks`.
 
 <p align="center">
   <a href="https://github.com/shalamand3r/RelayRace/releases">

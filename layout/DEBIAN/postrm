@@ -1,5 +1,12 @@
 #!/var/jb/bin/sh
-set -u
+set -eu
+
+# dpkg runs remove before purge. Upgrade and rollback actions can run while
+# the current installation is still in use.
+case "${1:-}" in
+    remove) ;;
+    *) exit 0 ;;
+esac
 
 STATE_DIR=/var/jb/usr/lib/relayrace
 STATE=$STATE_DIR/install-mode
@@ -27,19 +34,15 @@ is_dopamine() {
 }
 
 finish_userspace_reboot() {
-    [ -n "${CYDIA:-}" ] || return 0
-    set -- $CYDIA
-    [ "${2:-}" = "1" ] || return 0
-    eval "printf '%s\n' 'finish:usreboot' >&${1:-}" 2>/dev/null || true
+    read -r cydia_fd cydia_protocol <<EOF || return 0
+${CYDIA:-}
+EOF
+    [ "$cydia_protocol" = 1 ] || return 0
+    case "$cydia_fd" in
+        ''|*[!0-9]*) return 0 ;;
+    esac
+    (printf '%s\n' 'finish:usreboot' >&"$cydia_fd") 2>/dev/null || true
 }
-
-# An old postrm can run during an upgrade after the new package is unpacked.
-# Never remove freshly installed files or request a reboot in that situation.
-case "${1:-remove}" in
-    upgrade|failed-upgrade)
-        exit 0
-        ;;
-esac
 
 MODE=
 if [ -f "$STATE" ]; then
@@ -56,9 +59,9 @@ if [ "$MODE" != "nathanlr" ] && [ "$MODE" != "native" ]; then
 fi
 
 # Both modes own the canonical tweak payload.
-rm -f "$INJECT" "$INJECT_PLIST" 2>/dev/null || true
+rm -f "$INJECT" "$INJECT_PLIST"
 
-# Remove diagnostic files left by the short-lived 1.2 debug build.
+# Remove persistent diagnostic files left by an earlier debug build.
 rm -f /var/mobile/Library/Logs/RelayRace.log 2>/dev/null || true
 rm -f /var/mobile/Library/Preferences/com.shalamand3r.relayrace.log 2>/dev/null || true
 rm -f /var/tmp/RelayRace.log /tmp/RelayRace.log 2>/dev/null || true
@@ -66,7 +69,7 @@ rm -f /var/tmp/RelayRace.log /tmp/RelayRace.log 2>/dev/null || true
 if [ "$MODE" = "nathanlr" ]; then
     log "NathanLR detected."
     warn "Removing the preloaded daemon requires a userspace reboot."
-    rm -f "$SYSBIN" "$LIBEXEC" 2>/dev/null || true
+    rm -f "$SYSBIN" "$LIBEXEC"
     log "Removed. Requesting userspace reboot."
     finish_userspace_reboot
 elif [ "$MODE" = "native" ]; then
@@ -76,7 +79,7 @@ elif [ "$MODE" = "native" ]; then
         log "Native ElleKit installation detected."
     fi
     if killall -9 networkserviceproxy 2>/dev/null; then
-        log "Removed. networkserviceproxy restarted; no userspace reboot is required."
+        log "Removed. Requested a networkserviceproxy restart."
     else
         log "Removed. No userspace reboot is required."
     fi
@@ -84,11 +87,7 @@ else
     warn "Jailbreak type not identified; removed the tweak without requesting a reboot."
 fi
 
-rm -f "$STATE" 2>/dev/null || true
+rm -f "$STATE"
 rmdir "$STATE_DIR" 2>/dev/null || true
-rmdir /var/jb/usr/lib/TweakInject 2>/dev/null || true
-rmdir /var/jb/System/Library/SysBins/usr/libexec 2>/dev/null || true
-rmdir /var/jb/System/Library/SysBins/usr 2>/dev/null || true
-rmdir /var/jb/System/Library/SysBins 2>/dev/null || true
 
 exit 0
