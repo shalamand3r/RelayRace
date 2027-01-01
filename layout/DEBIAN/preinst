@@ -1,0 +1,20 @@
+#!/var/jb/bin/sh
+set -eu
+
+case "${1:-}" in
+    install|upgrade) ;;
+    *) exit 0 ;;
+esac
+
+# nathanlr needs the legacy package, stop before unpacking so an existing
+# install keeps working. nathanlr also creates dopamine's .installed_dopamine
+# marker, so look for nathanlr's own files
+HOOKS=/System/Library/VideoCodecs/lib/hooks
+if [ -f "$HOOKS/generalhook.dylib" ] || \
+   { [ -d "$HOOKS" ] && [ -d /System/Library/VideoCodecs/SysBins ]; }; then
+    echo "Error: This RelayRace package does not support NathanLR."
+    echo "Keep your current version, or use the legacy build: https://github.com/shalamand3r/RelayRace"
+    exit 1
+fi
+
+exit 0
