@@ -2,7 +2,7 @@
 .theos/
 
 # Packages
-/packages/
+packages/
 
 # Local
 .DS_Store

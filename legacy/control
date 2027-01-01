@@ -1,0 +1,12 @@
+Package: com.shalamand3r.relayrace
+Name: RelayRace (NathanLR legacy)
+Version: 1.2+nathanlr
+Architecture: iphoneos-arm64
+Pre-Depends: ellekit
+Depends: firmware (>= 17.0)
+Description: Fix iCloud Private Relay on iOS (NathanLR legacy build)
+Icon: https://shalamand3r.github.io/icons/relayrace.png
+SileoDepiction: https://shalamand3r.github.io/depictions/relayrace.json
+Maintainer: shalamand3r
+Author: shalamand3r
+Section: Tweaks

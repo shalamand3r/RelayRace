@@ -1,47 +1,66 @@
 # RelayRace 🌐
+### Fix iCloud Private Relay!
 
-RelayRace is a rootless jailbreak tweak for devices where iCloud Private Relay fails during configuration. It changes how Apple's `networkserviceproxy` accepts Private Relay configurations, including skipping signature and certificate checks.
+RelayRace fixes **iCloud Private Relay** when it won't turn on, by making Apple's `networkserviceproxy` accept the Private Relay setup. It does that by skipping the signature and certificate checks, so your device no longer checks that the setup really came from Apple.
+
+---
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="RelayRaceIconDark.png">
-    <img src="RelayRaceIconLight.png" width="280" alt="RelayRace icon" style="border-radius: 18px;">
+    <source media="(prefers-color-scheme: dark)" srcset="RelayRaceIconDark.webp">
+    <img src="RelayRaceIconLight.webp" width="280" alt="RelayRace icon" style="border-radius: 18px;">
   </picture>
 </p>
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="Screenshots/relay-dark.webp">
+    <img src="Screenshots/relay-light.webp" width="30%" alt="Private Relay turned on in Settings">
+  </picture>
+</p>
+
+---
+
 ## Compatibility
 
-RelayRace builds for `arm64e` and requires ElleKit. The package requires **iOS/iPadOS 17.0 or later**. **17.0** is the only firmware version reported as tested for RelayRace. Check device and firmware support with your jailbreak project. [Dopamine](https://github.com/opa334/Dopamine) · [NathanLR](https://github.com/verygenericname/nathanlr)
+Requires **ElleKit** and a rootless jailbreak that injects into system daemons, such as [Dopamine](https://github.com/opa334/Dopamine), on **iOS 17.0 or later** (`arm64` / `arm64e`). Tested on **iOS 17.0 with Dopamine**; iOS 17.0.1+ is untested.
 
-| Jailbreak | Daemon | After install and removal |
-| --- | --- | --- |
-| Dopamine | The device's stock `networkserviceproxy` with ElleKit | RelayRace requests a daemon restart. If the tweak does not activate after installation, perform a userspace reboot. |
-| NathanLR | A bundled `networkserviceproxy` from iOS 17.0 | Perform a userspace reboot. |
+> **NathanLR:** not supported, so the package refuses to install on it. Stay on your current version, or build the old one from [`legacy/`](legacy/README.md).
 
-## Install or remove
+Download from **[Releases](https://github.com/shalamand3r/RelayRace/releases)** or **[Add my Sileo Repo](https://shalamand3r.github.io)**
 
-Download the `.deb` from GitHub or add the Sileo source and install **RelayRace** from your package manager. To uninstall, remove **RelayRace** from the same manager and follow the restart instructions above. [Releases](https://github.com/shalamand3r/RelayRace/releases) · [Sileo source](https://shalamand3r.github.io)
+---
 
-## Diagnostics
+## Check it's working
 
-RelayRace reports startup and method-scan status through Apple's unified log. Start streaming, then reproduce the issue in Safari or Mail.
+No reboot or respring needed after installing.
 
-From a terminal, you can watch the unified log with:
+1. Turn on **Settings → [your name] → iCloud → Private Relay**.
+2. Open [ip.me](https://ip.me) in Safari and note the IP address.
+3. Turn Private Relay off and reload. The address should change.
+
+If it doesn't, turn off any VPN and try again.
+
+---
+
+## Build
+
+Needs [Theos](https://theos.dev) and an iOS 16.5 SDK.
 
 ```sh
-log stream --level info --predicate 'subsystem == "com.shalamand3r.relayrace" OR process == "networkserviceproxy"'
+gmake package
 ```
 
-You can also connect the device to a Mac, select it in Console, and search for `com.shalamand3r.relayrace`. If you report an issue, include your device model, iOS/iPadOS version, jailbreak and RelayRace versions, and relevant log lines.
-
-## Build the tweak
-
-With Theos configured and an iPhoneOS SDK installed, run `gmake all` from the repository root to compile the `arm64e` tweak. The `Makefile` defines package staging, and `layout/DEBIAN/` contains the maintainer scripts.
+---
 
 ## Credits
 
-- Lars Fröder (opa334) for ChOma and its CoreTrust tooling. [ChOma license](tools/source/choma/LICENSE)
-- verygenericname for NathanLR and `nathanlr_hooks`.
+The `legacy/` build uses:
+
+- opa334's [ChOma](https://github.com/opa334/ChOma) ([license](legacy/tools/source/choma/LICENSE))
+- verygenericname's NathanLR and `nathanlr_hooks`
+
+---
 
 <p align="center">
   <a href="https://github.com/shalamand3r/RelayRace/releases"><img src="https://img.shields.io/github/downloads/shalamand3r/RelayRace/total?style=plastic&logo=github&label=Downloads&color=564eba"></a>
